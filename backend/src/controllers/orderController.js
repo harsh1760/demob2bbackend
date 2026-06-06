@@ -1,4 +1,6 @@
 const Order = require("../models/Order");
+const Product = require("../models/ProductSchema");
+const Cart = require("../models/Cart");
 
 /**
  * PLACE ORDER
@@ -16,19 +18,59 @@ const placeOrder = async (req, res) => {
             });
         }
 
-        const order = await Order.create({
-            userId,
-            products,
-            totalAmount
-        });
+        // Check stock availability
+        for (const item of products) {
 
-        res.status(201).json({
-            success: true,
-            message: "Order placed successfully",
-            order
-        });
+            const product = await Product.findById(item.productId);
+
+            if (!product) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Product not found"
+                });
+            }
+
+            if (product.stock < item.quantity) {
+                return res.status(400).json({
+                    success: false,
+                    message: `${product.name} has only ${product.stock} items available`
+                });
+            }
+        }
+
+        // Reduce stock
+        for (const item of products) {
+
+            await Product.findByIdAndUpdate(
+                item.productId,
+                {
+                    $inc: {
+                        stock: -item.quantity
+                    }
+                }
+            );
+        }
+
+        // Create order
+       // Create order
+const order = await Order.create({
+    userId,
+    products,
+    totalAmount
+});
+
+// Clear user's cart
+await Cart.deleteMany({ userId });
+
+res.status(201).json({
+    success: true,
+    message: "Order placed successfully, stock updated and cart cleared",
+    order
+});
 
     } catch (error) {
+
+        console.error("❌ Place order error:", error);
 
         res.status(500).json({
             success: false,
