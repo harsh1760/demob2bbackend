@@ -1,6 +1,8 @@
 const express = require("express");
 const router = express.Router();
 
+const authMiddleware = require("../middleware/authMiddleware");
+
 const {
     createReview,
     getReviewsByProduct,
@@ -8,12 +10,39 @@ const {
     deleteReview
 } = require("../controllers/reviewController");
 
-router.post("/", createReview);
+/**
+ * CREATE REVIEW
+ */
+router.post(
+    "/",
+    authMiddleware,
+    createReview
+);
 
-router.get("/product/:productId", getReviewsByProduct);
+/**
+ * GET REVIEWS BY PRODUCT
+ */
+router.get(
+    "/product/:productId",
+    getReviewsByProduct
+);
 
-router.put("/:id", updateReview);
+/**
+ * UPDATE REVIEW
+ */
+router.put(
+    "/:id",
+    authMiddleware,
+    updateReview
+);
 
-router.delete("/:id", deleteReview);
+/**
+ * DELETE REVIEW
+ */
+router.delete(
+    "/:id",
+    authMiddleware,
+    deleteReview
+);
 
 module.exports = router;

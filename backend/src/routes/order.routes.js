@@ -2,22 +2,57 @@ const express = require("express");
 
 const router = express.Router();
 
+const authMiddleware = require("../middleware/authMiddleware");
+
 const {
     placeOrder,
     getAllOrders,
     getOrderById,
     updateOrderStatus,
-    deleteOrder
+    deleteOrder,
+    getUserOrders
 } = require("../controllers/orderController");
 
-router.post("/placeOrder", placeOrder);
+/**
+ * PLACE ORDER
+ */
+router.post(
+    "/placeOrder",
+    authMiddleware,
+    placeOrder
+);
 
+/**
+ * GET ALL ORDERS
+ */
 router.get("/", getAllOrders);
 
+/**
+ * GET USER ORDERS
+ */
+router.get("/user/:userId", getUserOrders);
+
+/**
+ * GET ORDER BY ID
+ */
 router.get("/:id", getOrderById);
 
-router.put("/:id/status", updateOrderStatus);
+/**
+ * UPDATE ORDER STATUS
+ */
+router.put(
+    "/:id/status",
+    authMiddleware,
+    updateOrderStatus
+);
 
-router.delete("/:id", deleteOrder);
+/**
+ * DELETE ORDER
+ */
+router.delete(
+    "/:id",
+    authMiddleware,
+    deleteOrder
+);
 
 module.exports = router;

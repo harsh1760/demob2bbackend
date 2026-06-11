@@ -209,10 +209,34 @@ const deleteOrder = async (req, res) => {
     }
 };
 
+const getUserOrders = async (req, res) => {
+    try {
+
+        const orders = await Order.find({
+            userId: req.params.userId
+        })
+        .populate("products.productId");
+
+        res.status(200).json({
+            success: true,
+            totalOrders: orders.length,
+            orders
+        });
+
+    } catch (error) {
+
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+
+    }
+};
+
 module.exports = {
     placeOrder,
     getAllOrders,
     getOrderById,
     updateOrderStatus,
-    deleteOrder
+    deleteOrder,getUserOrders
 };

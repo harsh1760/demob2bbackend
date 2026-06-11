@@ -3,9 +3,10 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 // Register User
+
 async function registerUser(req, res) {
     try {
-        const { name, email, password } = req.body || {};
+        const { name, email, password, role } = req.body || {};
 
         if (!name || !email || !password) {
             return res.status(400).json({
@@ -30,7 +31,8 @@ async function registerUser(req, res) {
         const user = await userModel.create({
             name,
             email: normalizedEmail,
-            password: hashedPassword
+            password: hashedPassword,
+            role: role || "storeOwner"
         });
 
         const token = jwt.sign(
@@ -45,7 +47,8 @@ async function registerUser(req, res) {
             user: {
                 _id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                role: user.role
             }
         });
 

@@ -1,7 +1,20 @@
+// const express = require("express");
+// const router = express.Router();
+
+// const upload = require("../middleware/upload");
+// const {
+//     createProduct,
+//     getAllProducts,
+//     getProductById,
+//     updateProduct,
+//     deleteProduct
+// } = require("../controllers/productController");
 const express = require("express");
 const router = express.Router();
 
 const upload = require("../middleware/upload");
+const authMiddleware = require("../middleware/authMiddleware");
+
 const {
     createProduct,
     getAllProducts,
@@ -20,7 +33,12 @@ const {
  * Body: { name, description, category, price, stock }
  * File: image (optional)
  */
-router.post("/", upload.single("image"), createProduct);
+router.post(
+    "/",
+    authMiddleware,
+    upload.single("image"),
+    createProduct
+);
 
 /**
  * GET /api/products
@@ -46,12 +64,21 @@ router.get("/:id", getProductById);
  * Body: { name, description, category, price, stock }
  * File: image (optional - to update image)
  */
-router.put("/:id", upload.single("image"), updateProduct);
+router.put(
+    "/:id",
+    authMiddleware,
+    upload.single("image"),
+    updateProduct
+);
 
 /**
  * DELETE /api/products/:id
  * Delete a product by ID
  */
-router.delete("/:id", deleteProduct);
+router.delete(
+    "/:id",
+    authMiddleware,
+    deleteProduct
+);
 
 module.exports = router;
