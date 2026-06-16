@@ -1,5 +1,4 @@
-const ImageKit = require("@imagekit/nodejs");
-
+const ImageKit = require("imagekit");
 function createImageKitClient() {
     const publicKey = process.env.IMAGEKIT_Public_key;
     const privateKey = process.env.IMAGEKIT_Private_key;
